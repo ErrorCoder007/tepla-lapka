@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тепла Лапка</title>
+<meta name="claude:search" content="Інтернет-магазин одягу для собак і котів: каталог із фільтрами за твариною, типом, розміром і ціною, картка товару з вибором розміру, кошик і оформлення замовлення з доставкою Новою поштою. Окремі вкладки для підбору розміру за мірками та умов доставки. Чистий білий вигляд, як у звичайного онлайн-магазину одягу.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE спокійний сучасний онлайн-магазин, нічого зайвого
+   IDEA вітрина бутика: великі фото товарів на світлому тлі, ціна й назва під ними
+   PICTURE сітка товарів — це і є головний екран
+   COLOUR білий, графітовий текст і кнопки, світло-сіре тло фото, малиновий для міток і знижок
+   TYPE Onest в усіх розмірах, контраст вагою
+   LAYOUT смужка переваг, шапка з вкладками, каталог: фільтри + сітка; окремі вкладки «Розмір» і «Доставка» */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121317);--ink:light-dark(#1d1e26,#f1f1f4);--mut:light-dark(#6a6c78,#a3a5b2);--soft:light-dark(#f3f3f5,#1d1e25);--line:light-dark(#e6e6ea,#2c2d36);--acc:light-dark(#d9204f,#ff6a8c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,3.4vw,38px);font-weight:700}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{min-height:48px;padding:10px 24px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;display:inline-grid;place-items:center}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.note{font-size:13px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.strip{background:var(--soft);font-size:13px;color:var(--mut)}
+.strip .wrap{display:flex;gap:6px 28px;justify-content:center;flex-wrap:wrap;padding-block:8px}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;min-height:68px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:19px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px;letter-spacing:-.01em}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--mut);text-decoration:none;padding:10px 12px;font-weight:500;border-bottom:2px solid transparent}
+nav a:hover{color:var(--ink)}
+nav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--ink)}
+.cartbtn{margin-left:auto;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:transparent;font-weight:600}
+.cartbtn b{background:var(--acc);color:#fff;border-radius:99px;font-size:13px;min-width:22px;height:22px;display:grid;place-items:center;padding:0 6px}
+@media(max-width:640px){.top .wrap{gap:4px 12px;padding-block:6px}nav{order:3;width:100%;margin-inline:-12px}.strip .wrap{justify-content:flex-start}}
+</style>
+<div class="strip"><div class="wrap"><span>Доставка Новою поштою 1–3 дні</span><span>Оплата при отриманні</span><span>Обмін розміру 14 днів</span></div></div>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#catalog"><svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><g fill="var(--acc)"><ellipse cx="14" cy="18" rx="7" ry="6"/><circle cx="6" cy="10" r="3"/><circle cx="11" cy="5.5" r="3"/><circle cx="17" cy="5.5" r="3"/><circle cx="22" cy="10" r="3"/></g></svg>Тепла Лапка</a>
+  <nav id="nav"><a href="#catalog">Каталог</a><a href="#size">Підбір розміру</a><a href="#delivery">Доставка і оплата</a></nav>
+  <button class="cartbtn" id="openCart" aria-label="Відкрити кошик"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Кошик <b id="cartCount">0</b></button>
+</div></header>
+
+<style>
+.view{padding-block:clamp(24px,3.5vw,44px) 64px}
+.view[hidden]{display:none}
+.bar{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 0;border-block:1px solid var(--line);margin-bottom:24px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-right:auto}
+.chip{min-height:40px;padding:6px 16px;border-radius:99px;border:1.5px solid var(--line);background:transparent;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools select{min-height:40px;padding:6px 34px 6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 20px}
+.card{display:flex;flex-direction:column;gap:6px;text-align:left;background:none;border:0;padding:0}
+.ph{position:relative;aspect-ratio:1;background:var(--soft);border-radius:14px;display:grid;place-items:center;margin-bottom:6px;overflow:hidden}
+.ph svg{width:66%;height:auto;transition:transform .3s}
+.card:hover .ph svg{transform:scale(1.05)}
+.badge{position:absolute;top:10px;left:10px;background:var(--bg);color:var(--acc);font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px}
+.card .nm{font-weight:500;line-height:1.3}
+.card .sz{font-size:13px;color:var(--mut)}
+.card .pr{font-weight:700;font-size:17px;white-space:nowrap}
+.empty{grid-column:1/-1;padding:48px 0;text-align:center;color:var(--mut)}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}.tools select{flex:1 1 40%}}
+</style>
+<main>
+<section class="view wrap" id="v-catalog">
+  <div class="bar"><h1>Одяг для собак і котів</h1><span class="note" id="found"></span></div>
+  <div class="tools">
+    <div class="chips" role="group" aria-label="Для кого">
+      <button class="chip" data-pet="all" aria-pressed="true">Усі</button>
+      <button class="chip" data-pet="dog" aria-pressed="false">Собаки</button>
+      <button class="chip" data-pet="cat" aria-pressed="false">Коти</button>
+    </div>
+    <select id="fType" aria-label="Тип одягу"></select>
+    <select id="fSize" aria-label="Розмір"></select>
+    <select id="fSort" aria-label="Сортування"><option value="pop">Спочатку популярні</option><option value="up">Спочатку дешевші</option><option value="down">Спочатку дорожчі</option></select>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="note" style="margin-top:32px">Товари й ціни — приклади, замінимо на асортимент постачальника.</p>
+</section>
+
+<style>
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:24px;align-items:start}
+.steps{padding-left:1.2em;margin:0 0 24px;display:grid;gap:8px}
+.steps li::marker{font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fld{display:grid;gap:6px;font-weight:500;font-size:14px}
+.fld input,.fld select,.fld textarea{width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}
+.fld textarea{min-height:80px;resize:vertical}
+.res{margin-top:20px;padding:20px;border-radius:14px;background:var(--soft);display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.res .big{font-size:56px;font-weight:700;line-height:1;letter-spacing:-.03em}
+.res p{margin:0;flex:1 1 200px}
+.res .btn{flex:1 1 100%}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;font-weight:600}
+th{font-size:14px;font-weight:500;color:var(--mut)}
+tr.on td{background:var(--soft)}tr.on td:first-child{box-shadow:inset 3px 0 var(--acc)}
+@media(max-width:760px){.sgrid{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:10px 6px}}
+</style>
+<section class="view wrap" id="v-size" hidden>
+  <h1>Підбір розміру</h1>
+  <div class="sgrid">
+    <div>
+      <ol class="steps">
+        <li><b>Обхват грудей</b> — у найширшому місці, за передніми лапами.</li>
+        <li><b>Довжина спини</b> — від основи шиї до основи хвоста.</li>
+        <li>Між двома розмірами обирайте більший.</li>
+      </ol>
+      <div class="two">
+        <label class="fld" for="chest">Обхват грудей, см<input id="chest" type="number" inputmode="decimal" min="15" max="80" placeholder="Напр. 44"></label>
+        <label class="fld" for="back">Довжина спини, см<input id="back" type="number" inputmode="decimal" min="10" max="60" placeholder="Напр. 34"></label>
+      </div>
+      <div class="res" aria-live="polite"><div class="big" id="bigSize">—</div><p id="why">Впишіть мірки, і ми покажемо розмір.</p><button class="btn" id="useSize" hidden>Показати одяг цього розміру</button></div>
+    </div>
+    <div style="overflow-x:auto">
+      <table><thead><tr><th>Розмір</th><th>Спина, см</th><th>Груди, см</th><th>Шия, см</th></tr></thead><tbody id="sizeRows"></tbody></table>
+      <p class="note">Сітка орієнтовна. Точні мірки — в описі кожного товару.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:24px}
+.info div{padding:22px;border-radius:14px;background:var(--soft)}
+.info h3{font-size:18px;font-weight:600;margin-bottom:8px}.info p{margin:0;color:var(--mut)}
+@media(max-width:760px){.info{grid-template-columns:1fr}}
+</style>
+<section class="view wrap" id="v-delivery" hidden>
+  <h1>Доставка і оплата</h1>
+  <div class="info">
+    <div><h3>Доставка</h3><p>Новою поштою за 1–3 робочі дні: у відділення, поштомат або кур'єром. Вартість — за тарифами перевізника.</p></div>
+    <div><h3>Оплата</h3><p>Накладений платіж: оглядаєте товар у відділенні й тоді платите. Або оплата на картку.</p></div>
+    <div><h3>Обмін і повернення</h3><p>Не підійшов розмір — обміняємо протягом 14 днів, якщо річ не носили й бирки на місці.</p></div>
+  </div>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);padding-block:28px;font-size:14px;color:var(--mut)}
+footer .wrap{display:flex;gap:10px 28px;flex-wrap:wrap;justify-content:space-between}
+footer ul{list-style:none;margin:0;padding:0;display:flex;gap:6px 24px;flex-wrap:wrap}
+footer b{color:var(--ink);font-weight:600}
+</style>
+<footer id="contacts"><div class="wrap">
+  <span>© 2026 Тепла Лапка</span>
+  <ul><li>Instagram: <b>@____________</b></li><li>Telegram: <b>@____________</b></li><li>Телефон: <b>+380 __ ___ __ __</b></li></ul>
+</div></footer>
+
+<style>
+.ov{position:fixed;inset:0;z-index:50;display:none}
+.ov.open{display:block}
+.shade{position:absolute;inset:0;background:#0b0c1099}
+.panel{position:absolute;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--bg);display:flex;flex-direction:column}
+.phead{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}
+.phead h2{font-size:22px}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);font-size:22px}
+.pbody{overflow:auto;padding:16px 20px;flex:1}
+.modal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(880px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:var(--bg);border-radius:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.modal .ph{border-radius:0;margin:0;aspect-ratio:auto;min-height:320px}
+.mbody{padding:28px;display:flex;flex-direction:column;gap:14px;position:relative}
+.mbody .x{position:absolute;top:12px;right:12px}
+.mbody h2{font-size:24px;font-weight:600;padding-right:48px}
+.mbody .pr{font-size:24px;font-weight:700}
+.szs{display:flex;gap:8px;flex-wrap:wrap}
+.szb{min-width:52px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:transparent;font-weight:600}
+.szb[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.mbody a{color:var(--ink);font-size:14px}
+.err{color:var(--acc);font-size:14px;font-weight:500;margin:0}
+.err:empty{display:none}
+.combo{position:relative}
+.combo input:disabled{background:var(--soft);cursor:not-allowed}
+.opts{position:absolute;z-index:5;left:0;right:0;top:100%;margin:4px 0 0;max-height:264px;overflow:auto;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:4px;list-style:none;font-weight:400;font-size:15px}
+.opts:empty{display:none}
+.opts li{padding:10px 12px;border-radius:8px;cursor:pointer;line-height:1.3}
+.opts li small{display:block;color:var(--mut);font-size:13px}
+.opts li.act,.opts li:hover{background:var(--soft)}
+.pay{border:0;padding:0;margin:0;display:grid;gap:8px}
+.pay legend{font-weight:500;font-size:14px;margin-bottom:6px;padding:0}
+.opt{position:relative;display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start;padding:14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;line-height:1.35}
+.opt:has(input:checked){border-color:var(--ink)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.box{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--mut);display:grid;place-items:center}
+.opt input:checked+.box{background:var(--ink);border-color:var(--ink)}
+.opt input:checked+.box::after{content:"";width:10px;height:5px;border:2.5px solid var(--bg);border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.opt input:focus-visible+.box{outline:2px solid var(--acc);outline-offset:2px}
+.opt small{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.line{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.line .ph{margin:0;border-radius:10px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--line);background:transparent;font-weight:600}
+.total{display:flex;justify-content:space-between;font-weight:700;font-size:19px;padding:16px 0}
+form{display:grid;gap:12px}
+.done{background:var(--soft);border-radius:14px;padding:16px;margin-top:8px}
+.done pre{white-space:pre-wrap;font:14px/1.5 Onest,sans-serif;background:var(--bg);padding:12px;border-radius:10px;max-height:220px;overflow:auto}
+.done .row{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:700px){.modal{grid-template-columns:1fr;top:auto;bottom:0;left:0;transform:none;width:100%;border-radius:18px 18px 0 0}.modal .ph{min-height:220px;aspect-ratio:4/3}}
+</style>
+<div class="ov" id="prod" aria-hidden="true"><div class="shade" data-close></div><div class="modal" role="dialog" aria-modal="true" aria-labelledby="pTitle" id="pbox"></div></div>
+<div class="ov" id="drawer" aria-hidden="true">
+  <div class="shade" data-close></div>
+  <aside class="panel" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+    <div class="phead"><h2 id="cartTitle">Кошик</h2><button class="x" data-close aria-label="Закрити">×</button></div>
+    <div class="pbody" id="pbody"></div>
+  </aside>
+</div>
+
+<script>
+{
+const svgs={
+ jacket:(c,d)=>`<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M30 20 Q60 6 90 20 L108 40 L96 52 L92 46 V88 H28 V46 L24 52 L12 40Z" fill="${c}"/><path d="M60 14 V88" stroke="${d}" stroke-width="3"/><circle cx="66" cy="34" r="3" fill="${d}"/><circle cx="66" cy="52" r="3" fill="${d}"/></svg>`,
+ overall:(c,d)=>`<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M34 14 Q60 4 86 14 L94 46 L102 92 H82 L74 56 H46 L38 92 H18 L26 46Z" fill="${c}"/><path d="M40 14 Q60 26 80 14" stroke="${d}" stroke-width="4" fill="none"/></svg>`,
+ sweater:(c,d)=>`<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M34 16 Q60 8 86 16 L106 44 L94 54 L88 46 V86 H32 V46 L26 54 L14 44Z" fill="${c}"/><path d="M34 40h52M34 56h52M34 72h52" stroke="${d}" stroke-width="3" stroke-dasharray="6 4" opacity=".7"/><rect x="40" y="8" width="40" height="12" rx="6" fill="${d}"/></svg>`,
+ tee:(c,d)=>`<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M36 16 Q60 26 84 16 L104 34 L92 46 L86 40 V86 H34 V40 L28 46 L16 34Z" fill="${c}"/><path d="M44 18 Q60 30 76 18" stroke="${d}" stroke-width="3" fill="none"/></svg>`,
+ dress:(c,d)=>`<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M42 12 Q60 20 78 12 L84 40 L104 90 H16 L36 40Z" fill="${c}"/><path d="M36 42 H84" stroke="${d}" stroke-width="4"/><path d="M24 74 Q60 82 96 74" stroke="${d}" stroke-width="2" fill="none" opacity=".6"/></svg>`,
+ vest:(c,d)=>`<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M38 14 Q60 6 82 14 L96 34 V88 H24 V34Z" fill="${c}"/><path d="M24 54 H96" stroke="#fff" stroke-width="5" opacity=".8"/><path d="M60 12 V88" stroke="${d}" stroke-width="2"/></svg>`,
+ hoodie:(c,d)=>`<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M42 18 Q60 0 78 18 L104 42 L92 52 L88 46 V86 H32 V46 L28 52 L16 42Z" fill="${c}"/><path d="M44 18 Q60 34 76 18" fill="${d}"/><rect x="46" y="56" width="28" height="14" rx="4" fill="${d}" opacity=".6"/></svg>`,
+ bandana:(c,d)=>`<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M14 26 H106 L60 86Z" fill="${c}"/><path d="M14 26 H106" stroke="${d}" stroke-width="6" stroke-linecap="round"/><g fill="${d}" opacity=".7"><circle cx="40" cy="40" r="3"/><circle cx="60" cy="50" r="3"/><circle cx="80" cy="40" r="3"/><circle cx="60" cy="68" r="3"/></g></svg>`
+};
+const items=[
+ {id:1,n:"Комбінезон на флісі",pet:"dog",t:"Комбінезони",s:"overall",c:"#d9204f",d:"#8e1f30",p:890,sz:["XS","S","M","L"],tag:"Хіт продажу",ds:"Водовідштовхувальна тканина, підкладка з флісу, світловідбивні смуги.",r:1},
+ {id:2,n:"Курточка двостороння",pet:"dog",t:"Куртки",s:"jacket",c:"#f2b632",d:"#a77d08",p:760,sz:["XS","S","M","L","XL"],ds:"Дві сторони — два кольори. Легка, на кнопках.",r:4},
+ {id:3,n:"Светр в'язаний «Косичка»",pet:"dog",t:"Светри",s:"sweater",c:"#4a6fd0",d:"#1f3f86",p:520,sz:["XS","S","M"],ds:"Акрил з вовною, м'який високий комір.",r:3},
+ {id:4,n:"Жилет світловідбивний",pet:"dog",t:"Жилети",s:"vest",c:"#2b2a3a",d:"#111",p:430,sz:["S","M","L","XL"],ds:"Для вечірніх прогулянок, кріплення на липучках.",r:9},
+ {id:5,n:"Худі з капюшоном",pet:"dog",t:"Худі",s:"hoodie",c:"#8a6ad0",d:"#5a3399",p:480,sz:["XS","S","M"],tag:"Новинка",ds:"Футер, кишенька на спині.",r:2},
+ {id:6,n:"Дощовик",pet:"dog",t:"Комбінезони",s:"overall",c:"#2fa58a",d:"#1a6b59",p:640,sz:["S","M","L"],ds:"Не промокає, на кнопках, з капюшоном.",r:7},
+ {id:7,n:"Светр для кота «Мур»",pet:"cat",t:"Светри",s:"sweater",c:"#f28c38",d:"#a8561a",p:390,sz:["S","M","L"],ds:"Тонкий трикотаж, не заважає рухам.",r:5},
+ {id:8,n:"Бандана для кота",pet:"cat",t:"Аксесуари",s:"bandana",c:"#f2b632",d:"#a77d08",p:180,sz:["S","M"],ds:"Бавовна, зав'язується на шиї.",r:12},
+ {id:9,n:"Худі для кота",pet:"cat",t:"Худі",s:"hoodie",c:"#e86a8a",d:"#a33352",p:420,sz:["S","M","L"],ds:"Для безшерстих і короткошерстих котів.",r:6},
+ {id:10,n:"Післяопераційний комбінезон для кота",pet:"cat",t:"Комбінезони",s:"overall",c:"#7aa6d8",d:"#3d6a9e",p:360,sz:["S","M","L"],ds:"Бавовна, захищає шов замість конуса.",r:8},
+ {id:11,n:"Курточка для малих порід",pet:"dog",t:"Куртки",s:"jacket",c:"#2d2f3a",d:"#f2b632",p:690,sz:["XXS","XS","S"],ds:"Для чихуахуа, той-тер'єрів, шпіців.",r:10},
+ {id:12,n:"Светр «Вишиванка»",pet:"cat",t:"Светри",s:"sweater",c:"#efe9e1",d:"#d9204f",p:470,sz:["XS","S","M"],tag:"Подарунок",ds:"Для собак і котів, візерунок червоною ниткою.",r:11},
+ {id:13,n:"Футболка бавовняна",pet:"dog",t:"Футболки",s:"tee",c:"#9fc3e8",d:"#4f7fae",p:290,sz:["XS","S","M","L","XL"],ds:"Легка бавовна на кожен день.",r:13},
+ {id:14,n:"Сукня в горошок",pet:"dog",t:"Сукні",s:"dress",c:"#f4a7b9",d:"#c2506d",p:450,sz:["XXS","XS","S"],tag:"Новинка",ds:"Для маленьких порід, на липучці.",r:14},
+ {id:15,n:"Бандана для собаки",pet:"dog",t:"Аксесуари",s:"bandana",c:"#d9204f",d:"#8e1f30",p:190,sz:["S","M","L"],ds:"Бавовна, регулюється на шиї.",r:15},
+ {id:16,n:"Футболка для кота",pet:"cat",t:"Футболки",s:"tee",c:"#bfe3c9",d:"#5f9c70",p:260,sz:["S","M"],ds:"М'який трикотаж, не тисне під лапами.",r:16}
+];
+const SIZES=["XXS","XS","S","M","L","XL"];
+const sizeTable=[["XXS","18–22","26–30","18–22"],["XS","23–27","30–36","22–26"],["S","28–32","36–42","26–30"],["M","33–38","42–50","30–35"],["L","39–45","50–58","35–40"],["XL","46–52","58–66","40–46"]];
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('uk-UA')+' грн';
+const byId=id=>items.find(i=>i.id===id);
+const range=i=>i.sz.length>1?`${i.sz[0]}–${i.sz[i.sz.length-1]}`:i.sz[0];
+const pic=(i,cls='ph')=>`<div class="${cls}" style="background:${i.c}1a">${svgs[i.s](i.c,i.d)}</div>`;
+
+/* views */
+function route(){
+  const v=['catalog','size','delivery'].includes(location.hash.slice(1))?location.hash.slice(1):'catalog';
+  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+  document.querySelectorAll('#nav a').forEach(a=>{if(a.hash==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+
+/* catalog */
+let pet='all',picked={},cart=[],mySize='';
+try{cart=JSON.parse(localStorage.getItem('tl-cart')||'[]').filter(c=>byId(c.id))}catch(e){cart=[]}
+try{mySize=localStorage.getItem('tl-size')||''}catch(e){}
+const save=()=>{try{localStorage.setItem('tl-cart',JSON.stringify(cart))}catch(e){}};
+$('fSize').innerHTML='<option value="">Усі розміри</option>'+SIZES.map(s=>`<option>${s}</option>`).join('');
+$('fSize').value=mySize;
+function fillTypes(){
+  const cur=$('fType').value;
+  const types=[...new Set(items.filter(i=>pet==='all'||i.pet===pet).map(i=>i.t))];
+  $('fType').innerHTML='<option value="">Усі товари</option>'+types.map(t=>`<option>${t}</option>`).join('');
+  $('fType').value=types.includes(cur)?cur:'';
+}
+function renderGrid(){
+  const t=$('fType').value,sz=$('fSize').value,so=$('fSort').value;
+  let list=items.filter(i=>(pet==='all'||i.pet===pet)&&(!t||i.t===t)&&(!sz||i.sz.includes(sz)));
+  list.sort((a,b)=>so==='up'?a.p-b.p:so==='down'?b.p-a.p:a.r-b.r);
+  const n=list.length;
+  $('found').textContent=`${n} ${n%10===1&&n%100!==11?'товар':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'товари':'товарів'}`;
+  $('grid').innerHTML=n?list.map(i=>`<button class="card" data-open="${i.id}"><div class="ph" style="background:${i.c}1a">${i.tag?`<span class="badge">${i.tag}</span>`:''}${svgs[i.s](i.c,i.d)}</div>
+    <span class="nm">${i.n}</span><span class="sz">Розміри ${range(i)}</span><span class="pr">${fmt(i.p)}</span></button>`).join('')
+    :'<div class="empty">За цими фільтрами нічого немає. Спробуйте інший розмір чи тип.</div>';
+}
+['fType','fSize','fSort'].forEach(id=>$(id).addEventListener('change',renderGrid));
+
+/* product modal */
+let cur=null;
+function openProd(id,msg){
+  const i=byId(id);cur=id;
+  $('pbox').innerHTML=`${pic(i)}<div class="mbody"><button class="x" data-close aria-label="Закрити">×</button>
+    <h2 id="pTitle">${i.n}</h2><span class="pr">${fmt(i.p)}</span><p style="margin:0;color:var(--mut)">${i.ds}</p>
+    <div><div style="font-weight:500;margin-bottom:8px">Розмір</div><div class="szs">${i.sz.map(s=>`<button class="szb" data-sz="${s}" aria-pressed="${picked[id]===s}">${s}</button>`).join('')}</div></div>
+    <a href="#size" data-close>Як підібрати розмір</a>
+    ${msg?`<p class="err">${msg}</p>`:''}
+    <button class="btn" id="addBtn">Додати в кошик</button></div>`;
+  show('prod');
+}
+function show(id){$(id).classList.add('open');$(id).setAttribute('aria-hidden','false')}
+function hide(){document.querySelectorAll('.ov').forEach(o=>{o.classList.remove('open');o.setAttribute('aria-hidden','true')})}
+
+/* cart + order form with Nova Poshta lookup */
+const NP_KEY=''; /* ключ API з кабінету Нової пошти (Налаштування → Безпека) */
+const CITIES=`Київ|м. Київ
+Вінниця|Вінницька обл.;Жмеринка|Вінницька обл.;Могилів-Подільський|Вінницька обл.;Козятин|Вінницька обл.;Хмільник|Вінницька обл.
+Луцьк|Волинська обл.;Ковель|Волинська обл.;Нововолинськ|Волинська обл.;Володимир|Волинська обл.;Ківерці|Волинська обл.;Маневичі|Волинська обл.;Камінь-Каширський|Волинська обл.
+Дніпро|Дніпропетровська обл.;Кривий Ріг|Дніпропетровська обл.;Кам'янське|Дніпропетровська обл.;Нікополь|Дніпропетровська обл.;Павлоград|Дніпропетровська обл.;Самар|Дніпропетровська обл.;Жовті Води|Дніпропетровська обл.;Марганець|Дніпропетровська обл.
+Краматорськ|Донецька обл.;Слов'янськ|Донецька обл.
+Житомир|Житомирська обл.;Бердичів|Житомирська обл.;Коростень|Житомирська обл.;Звягель|Житомирська обл.
+Ужгород|Закарпатська обл.;Мукачево|Закарпатська обл.;Хуст|Закарпатська обл.;Берегове|Закарпатська обл.
+Запоріжжя|Запорізька обл.
+Івано-Франківськ|Івано-Франківська обл.;Калуш|Івано-Франківська обл.;Коломия|Івано-Франківська обл.;Яремче|Івано-Франківська обл.
+Біла Церква|Київська обл.;Бровари|Київська обл.;Бориспіль|Київська обл.;Ірпінь|Київська обл.;Буча|Київська обл.;Фастів|Київська обл.;Обухів|Київська обл.;Вишневе|Київська обл.;Боярка|Київська обл.
+Кропивницький|Кіровоградська обл.;Олександрія|Кіровоградська обл.;Світловодськ|Кіровоградська обл.
+Львів|Львівська обл.;Дрогобич|Львівська обл.;Шептицький|Львівська обл.;Стрий|Львівська обл.;Самбір|Львівська обл.;Трускавець|Львівська обл.
+Миколаїв|Миколаївська обл.;Первомайськ|Миколаївська обл.;Вознесенськ|Миколаївська обл.;Южноукраїнськ|Миколаївська обл.
+Одеса|Одеська обл.;Ізмаїл|Одеська обл.;Чорноморськ|Одеська обл.;Білгород-Дністровський|Одеська обл.;Подільськ|Одеська обл.
+Полтава|Полтавська обл.;Кременчук|Полтавська обл.;Миргород|Полтавська обл.;Горішні Плавні|Полтавська обл.;Лубни|Полтавська обл.
+Рівне|Рівненська обл.;Дубно|Рівненська обл.;Вараш|Рівненська обл.;Сарни|Рівненська обл.;Костопіль|Рівненська обл.
+Суми|Сумська обл.;Конотоп|Сумська обл.;Шостка|Сумська обл.;Охтирка|Сумська обл.;Ромни|Сумська обл.
+Тернопіль|Тернопільська обл.;Чортків|Тернопільська обл.;Кременець|Тернопільська обл.
+Харків|Харківська обл.;Лозова|Харківська обл.;Ізюм|Харківська обл.;Чугуїв|Харківська обл.
+Херсон|Херсонська обл.
+Хмельницький|Хмельницька обл.;Кам'янець-Подільський|Хмельницька обл.;Шепетівка|Хмельницька обл.;Нетішин|Хмельницька обл.;Старокостянтинів|Хмельницька обл.
+Черкаси|Черкаська обл.;Умань|Черкаська обл.;Сміла|Черкаська обл.;Золотоноша|Черкаська обл.
+Чернівці|Чернівецька обл.;Новодністровськ|Чернівецька обл.
+Чернігів|Чернігівська обл.;Ніжин|Чернігівська обл.;Прилуки|Чернігівська обл.`.split(/[\n;]/).map(s=>s.split('|'));
+const PAY={cod:'Накладений платіж',card:'Оплата на картку'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+let offline=false,branches=null,npHint='';
+const ord={name:'',tel:'',city:'',cityRef:'',cityOk:false,np:'',npOk:false,pay:'cod',note:''};
+async function np(model,method,props){
+  const r=await fetch('https://api.novaposhta.ua/v2.0/json/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({apiKey:NP_KEY,modelName:model,calledMethod:method,methodProperties:props})});
+  const j=await r.json();if(!j.success)throw new Error('np');return j.data;
+}
+async function citySource(q){
+  if(q.length<2)return [];
+  if(!offline){try{const d=await np('Address','searchSettlements',{CityName:q,Limit:'30',Page:'1'});
+    return (d[0]?.Addresses||[]).filter(a=>+a.Warehouses>0).map(a=>({t:a.MainDescription,s:a.Present,ref:a.DeliveryCity}))}catch(e){offline=true;npState()}}
+  const l=q.toLowerCase(),a=CITIES.filter(c=>c[0].toLowerCase().startsWith(l)),b=CITIES.filter(c=>!a.includes(c)&&c[0].toLowerCase().includes(l));
+  return a.concat(b).slice(0,20).map(c=>({t:c[0],s:c[1],ref:''}));
+}
+async function npSource(q){
+  if(!branches)return [];
+  const l=q.toLowerCase();
+  const r=/^\d+$/.test(q)?branches.filter(b=>b.n.startsWith(q)):branches.filter(b=>b.t.toLowerCase().includes(l));
+  return r.slice(0,60).map(b=>({t:b.t}));
+}
+function npState(){
+  const i=$('f-np');if(!i)return;const on=offline||ord.cityOk;
+  i.disabled=!on;i.placeholder=!on?'Спершу оберіть місто':branches?'Номер відділення або вулиця':'Номер відділення або поштомату';
+  if($('npHint'))$('npHint').textContent=npHint;
+}
+async function pickCity(o){
+  Object.assign(ord,{city:o.t,cityRef:o.ref,cityOk:true,np:'',npOk:false});branches=null;$('f-np').value='';
+  npHint=o.ref?'Завантажуємо відділення…':'Список відділень недоступний — впишіть номер вручну.';npState();
+  if(!o.ref)return;
+  try{const d=await np('AddressGeneral','getWarehouses',{CityRef:o.ref});if(ord.cityRef!==o.ref)return;
+    branches=d.map(w=>({t:w.Description,n:String(w.Number)})).sort((a,b)=>a.n-b.n);
+    npHint=`${branches.length} відділень і поштоматів. Введіть номер або вулицю.`}
+  catch(e){branches=null;npHint='Не вдалося завантажити список — впишіть номер вручну.'}
+  npState();
+}
+function combo(inp,box,source,pick){
+  let list=[],act=-1,timer;
+  const draw=()=>{box.innerHTML=list.map((o,k)=>`<li role="option" data-i="${k}" class="${k===act?'act':''}">${esc(o.t)}${o.s?`<small>${esc(o.s)}</small>`:''}</li>`).join('');inp.setAttribute('aria-expanded',list.length>0)};
+  const choose=k=>{const o=list[k];inp.value=o.t;list=[];draw();pick(o)};
+  const load=()=>{clearTimeout(timer);timer=setTimeout(async()=>{const q=inp.value.trim();const r=await source(q);if(inp.value.trim()!==q||document.activeElement!==inp)return;list=r;act=-1;draw()},200)};
+  inp.addEventListener('input',load);inp.addEventListener('focus',load);
+  inp.addEventListener('keydown',e=>{if(!list.length)return;
+    if(e.key==='ArrowDown'){act=(act+1)%list.length;draw();e.preventDefault()}
+    else if(e.key==='ArrowUp'){act=(act-1+list.length)%list.length;draw();e.preventDefault()}
+    else if(e.key==='Enter'&&act>=0){e.preventDefault();choose(act)}
+    else if(e.key==='Escape'){list=[];draw();e.stopPropagation()}});
+  box.addEventListener('mousedown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();choose(+li.dataset.i)}});
+  inp.addEventListener('blur',()=>setTimeout(()=>{list=[];draw()},150));
+}
+const count=()=>{$('cartCount').textContent=cart.reduce((a,c)=>a+c.q,0)};
+const total=()=>cart.reduce((a,c)=>a+c.q*byId(c.id).p,0);
+function renderCart(){
+  if(!cart.length){$('pbody').innerHTML='<div class="empty">Кошик порожній.<br><br><button class="btn" data-close>Перейти до каталогу</button></div>';return}
+  $('pbody').innerHTML=`${cart.map((c,k)=>{const i=byId(c.id);return `<div class="line">${pic(i)}<div><div style="font-weight:500;line-height:1.3">${i.n}</div><div class="note">Розмір ${c.sz} · ${fmt(i.p)}</div></div>
+    <div class="qty"><button data-dec="${k}" aria-label="Менше">−</button><span>${c.q}</span><button data-inc="${k}" aria-label="Більше">+</button></div></div>`}).join('')}
+  <div class="total"><span>Разом</span><span>${fmt(total())}</span></div>
+  <form id="order" novalidate>
+    <label class="fld" for="f-name">Ім'я та прізвище<input id="f-name" data-k="name" autocomplete="name" value="${esc(ord.name)}"></label>
+    <label class="fld" for="f-tel">Телефон<input id="f-tel" data-k="tel" type="tel" inputmode="tel" placeholder="+380" autocomplete="tel" value="${esc(ord.tel)}"></label>
+    <div class="fld combo"><label for="f-city">Місто</label><input id="f-city" data-k="city" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="o-city" autocomplete="off" placeholder="Почніть вводити назву" value="${esc(ord.city)}"><ul class="opts" id="o-city" role="listbox"></ul></div>
+    <div class="fld combo"><label for="f-np">Відділення або поштомат Нової пошти</label><input id="f-np" data-k="np" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="o-np" autocomplete="off" value="${esc(ord.np)}"><ul class="opts" id="o-np" role="listbox"></ul><span class="note" id="npHint"></span></div>
+    <fieldset class="pay"><legend>Оплата</legend>
+      <label class="opt"><input type="radio" name="pay" data-k="pay" value="cod" ${ord.pay==='cod'?'checked':''}><span class="box"></span><span><b>Накладений платіж</b><small>Оплачуєте у відділенні після огляду товару. Комісію за переказ бере Нова пошта.</small></span></label>
+      <label class="opt"><input type="radio" name="pay" data-k="pay" value="card" ${ord.pay==='card'?'checked':''}><span class="box"></span><span><b>Оплата на картку</b><small>Менеджер надішле реквізити після підтвердження замовлення.</small></span></label>
+    </fieldset>
+    <label class="fld" for="f-note">Коментар<textarea id="f-note" data-k="note" placeholder="Порода або мірки, якщо сумніваєтесь у розмірі">${esc(ord.note)}</textarea></label>
+    <p class="err" id="ordErr"></p>
+    <button class="btn" type="submit">Оформити замовлення</button>
+  </form><div id="doneBox"></div>`;
+  combo($('f-city'),$('o-city'),citySource,pickCity);
+  combo($('f-np'),$('o-np'),npSource,o=>{ord.np=o.t;ord.npOk=true});
+  npState();
+}
+document.addEventListener('input',e=>{
+  const k=e.target.dataset?.k;if(!k)return;ord[k]=e.target.value;
+  if(k==='city'){Object.assign(ord,{cityOk:false,cityRef:'',np:'',npOk:false});branches=null;npHint='';$('f-np').value='';npState()}
+  if(k==='np')ord.npOk=!branches&&!!ord.np.trim();
+});
+
+/* size finder */
+const topOf=(r,c)=>+r[c].split('–')[1];
+function pickIdx(v,c){if(!(v>0))return -1;const k=sizeTable.findIndex(r=>v<=topOf(r,c));return k<0?sizeTable.length:k}
+let fitSize='';
+function fit(){
+  const c=parseFloat($('chest').value),b=parseFloat($('back').value);
+  const ic=pickIdx(c,2),ib=pickIdx(b,1),k=Math.max(ic,ib);
+  document.querySelectorAll('#sizeRows tr').forEach((r,i)=>r.classList.toggle('on',i===k&&ic>=0&&ib>=0));
+  fitSize='';$('useSize').hidden=true;
+  if(ic<0||ib<0){$('bigSize').textContent='—';$('why').textContent='Впишіть обидві мірки в сантиметрах.';return}
+  if(k>=sizeTable.length){$('bigSize').textContent='XL+';$('why').textContent='Мірки більші за XL. Напишіть нам, підберемо модель.';return}
+  fitSize=sizeTable[k][0];$('bigSize').textContent=fitSize;$('useSize').hidden=false;$('useSize').textContent=`Показати одяг розміру ${fitSize}`;
+  $('why').textContent=ic===ib?`Обидві мірки відповідають розміру ${fitSize}.`:`За грудьми — ${sizeTable[Math.min(ic,5)][0]}, за спиною — ${sizeTable[Math.min(ib,5)][0]}. Беремо більший.`;
+}
+$('sizeRows').innerHTML=sizeTable.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+$('chest').addEventListener('input',fit);$('back').addEventListener('input',fit);
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-close]');if(!t)return;
+  if(t.dataset.pet){pet=t.dataset.pet;document.querySelectorAll('[data-pet]').forEach(b=>b.setAttribute('aria-pressed',b===t));fillTypes();renderGrid()}
+  else if(t.dataset.open){openProd(+t.dataset.open)}
+  else if(t.dataset.sz){picked[cur]=t.dataset.sz;document.querySelectorAll('.szb').forEach(b=>b.setAttribute('aria-pressed',b===t))}
+  else if(t.id==='addBtn'){const sz=picked[cur];if(!sz){openProd(cur,'Оберіть розмір.');return}
+    const ex=cart.find(c=>c.id===cur&&c.sz===sz);ex?ex.q++:cart.push({id:cur,sz,q:1});save();count();hide();renderCart();show('drawer')}
+  else if(t.id==='useSize'){mySize=fitSize;try{localStorage.setItem('tl-size',mySize)}catch(e){}$('fSize').value=mySize;items.forEach(i=>{if(i.sz.includes(mySize))picked[i.id]=mySize});renderGrid();location.hash='catalog'}
+  else if(t.id==='openCart'){renderCart();show('drawer')}
+  else if(t.dataset.close!==undefined){hide()}
+  else if(t.dataset.inc){cart[+t.dataset.inc].q++;save();count();renderCart()}
+  else if(t.dataset.dec){const k=+t.dataset.dec;cart[k].q--;if(cart[k].q<1)cart.splice(k,1);save();count();renderCart()}
+  else if(t.id==='copyOrder'){navigator.clipboard.writeText($('orderText').textContent).then(()=>t.textContent='Скопійовано').catch(()=>t.textContent='Виділіть текст вручну')}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='order')return;e.preventDefault();
+  const miss=[];
+  if(!ord.name.trim())miss.push("ім'я");
+  if(ord.tel.replace(/\D/g,'').length<10)miss.push('телефон');
+  if(!(ord.cityOk||(offline&&ord.city.trim())))miss.push('місто зі списку');
+  if(!(ord.npOk||(!branches&&ord.np.trim())))miss.push(branches?'відділення зі списку':'відділення');
+  if(miss.length){$('ordErr').textContent='Вкажіть: '+miss.join(', ')+'.';return}
+  $('ordErr').textContent='';
+  const txt=`Замовлення «Тепла Лапка»\n${cart.map(c=>{const i=byId(c.id);return `• ${i.n}, розмір ${c.sz} × ${c.q} — ${fmt(i.p*c.q)}`}).join('\n')}\nРазом: ${fmt(total())}\n\n${ord.name}, ${ord.tel}\n${ord.city}, Нова пошта: ${ord.np}\nОплата: ${PAY[ord.pay]}${ord.note.trim()?`\nКоментар: ${ord.note}`:''}`;
+  $('doneBox').innerHTML=`<div class="done"><h3 style="font-size:18px;margin-bottom:6px">Залишився один крок</h3><p style="margin:0 0 8px">Надішліть замовлення нам — менеджер підтвердить наявність і розмір.</p><pre id="orderText"></pre>
+  <div class="row"><a class="btn" id="tgLink" target="_blank" rel="noopener">Надіслати в Telegram</a><button class="btn alt" id="copyOrder" type="button">Копіювати</button></div></div>`;
+  $('orderText').textContent=txt;
+  $('tgLink').href='https://t.me/share/url?url='+encodeURIComponent(' ')+'&text='+encodeURIComponent(txt);
+  e.target.style.display='none';
+});
+if(mySize)items.forEach(i=>{if(i.sz.includes(mySize))picked[i.id]=mySize});
+fillTypes();renderGrid();count();route();
+}
+</script>
+</body>
+</html>
