@@ -181,6 +181,12 @@ footer b{color:var(--ink);font-weight:600}
 .mbody a{color:var(--ink);font-size:14px}
 .err{color:var(--acc);font-size:14px;font-weight:500;margin:0}
 .err:empty{display:none}
+.okbox{text-align:center;padding:40px 8px;display:grid;gap:14px;justify-items:center}
+.okbox svg{width:72px;height:72px}
+.okbox h2{font-size:26px}
+.okbox p{margin:0;color:var(--mut);max-width:30em}
+.okbox b{color:var(--ink)}
+button[disabled]{opacity:.6;cursor:wait}
 .combo{position:relative}
 .combo input:disabled{background:var(--soft);cursor:not-allowed}
 .opts{position:absolute;z-index:5;left:0;right:0;top:100%;margin:4px 0 0;max-height:264px;overflow:auto;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:4px;list-style:none;font-weight:400;font-size:15px}
@@ -306,7 +312,8 @@ function show(id){$(id).classList.add('open');$(id).setAttribute('aria-hidden','
 function hide(){document.querySelectorAll('.ov').forEach(o=>{o.classList.remove('open');o.setAttribute('aria-hidden','true')})}
 
 /* cart + order form with Nova Poshta lookup */
-const NP_KEY=''; /* ключ API з кабінету Нової пошти (Налаштування → Безпека) */
+const NP_KEY='';
+const ORDER_URL='https://script.google.com/macros/s/AKfycbzikrXzBzTO-kBqNX3Yywlb0OaSoJGaClGSbWQOsi5RUpEW_tka0ILuZCUKvqzr_OgzXA/exec'; /* адреса веб-додатка Google Apps Script, що пише замовлення в таблицю */ /* ключ API з кабінету Нової пошти (Налаштування → Безпека) */
 const CITIES=`Київ|м. Київ
 Вінниця|Вінницька обл.;Жмеринка|Вінницька обл.;Могилів-Подільський|Вінницька обл.;Козятин|Вінницька обл.;Хмільник|Вінницька обл.
 Луцьк|Волинська обл.;Ковель|Волинська обл.;Нововолинськ|Волинська обл.;Володимир|Волинська обл.;Ківерці|Волинська обл.;Маневичі|Волинська обл.;Камінь-Каширський|Волинська обл.
@@ -440,10 +447,9 @@ document.addEventListener('click',e=>{
   else if(t.dataset.close!==undefined){hide()}
   else if(t.dataset.inc){cart[+t.dataset.inc].q++;save();count();renderCart()}
   else if(t.dataset.dec){const k=+t.dataset.dec;cart[k].q--;if(cart[k].q<1)cart.splice(k,1);save();count();renderCart()}
-  else if(t.id==='copyOrder'){navigator.clipboard.writeText($('orderText').textContent).then(()=>t.textContent='Скопійовано').catch(()=>t.textContent='Виділіть текст вручну')}
-});
+  });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
-document.addEventListener('submit',e=>{
+document.addEventListener('submit',async e=>{
   if(e.target.id!=='order')return;e.preventDefault();
   const miss=[];
   if(!ord.name.trim())miss.push("ім'я");
@@ -451,13 +457,20 @@ document.addEventListener('submit',e=>{
   if(!(ord.cityOk||(offline&&ord.city.trim())))miss.push('місто зі списку');
   if(!(ord.npOk||(!branches&&ord.np.trim())))miss.push(branches?'відділення зі списку':'відділення');
   if(miss.length){$('ordErr').textContent='Вкажіть: '+miss.join(', ')+'.';return}
-  $('ordErr').textContent='';
-  const txt=`Замовлення «Тепла Лапка»\n${cart.map(c=>{const i=byId(c.id);return `• ${i.n}, розмір ${c.sz} × ${c.q} — ${fmt(i.p*c.q)}`}).join('\n')}\nРазом: ${fmt(total())}\n\n${ord.name}, ${ord.tel}\n${ord.city}, Нова пошта: ${ord.np}\nОплата: ${PAY[ord.pay]}${ord.note.trim()?`\nКоментар: ${ord.note}`:''}`;
-  $('doneBox').innerHTML=`<div class="done"><h3 style="font-size:18px;margin-bottom:6px">Залишився один крок</h3><p style="margin:0 0 8px">Надішліть замовлення нам — менеджер підтвердить наявність і розмір.</p><pre id="orderText"></pre>
-  <div class="row"><a class="btn" id="tgLink" target="_blank" rel="noopener">Надіслати в Telegram</a><button class="btn alt" id="copyOrder" type="button">Копіювати</button></div></div>`;
-  $('orderText').textContent=txt;
-  $('tgLink').href='https://t.me/share/url?url='+encodeURIComponent(' ')+'&text='+encodeURIComponent(txt);
-  e.target.style.display='none';
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  const id=`TL-${String(d.getFullYear()).slice(2)}${p(d.getMonth()+1)}${p(d.getDate())}-${Math.floor(1000+Math.random()*9000)}`;
+  const data={id,name:ord.name.trim(),tel:ord.tel.trim(),city:ord.city,np:ord.np,pay:PAY[ord.pay],
+    items:cart.map(c=>{const i=byId(c.id);return `${i.n}, ${c.sz} × ${c.q} — ${fmt(i.p*c.q)}`}).join('\n'),
+    qty:cart.reduce((a,c)=>a+c.q,0),total:total(),note:ord.note.trim()};
+  const btn=e.target.querySelector('[type=submit]');btn.disabled=true;btn.textContent='Надсилаємо замовлення…';$('ordErr').textContent='';
+  try{
+    const r=await fetch(ORDER_URL,{method:'POST',body:JSON.stringify(data)});
+    const j=await r.json();if(!j.ok)throw new Error(j.error||'fail');
+  }catch(err){btn.disabled=false;btn.textContent='Оформити замовлення';$('ordErr').textContent='Не вдалося надіслати замовлення. Перевірте інтернет і натисніть ще раз.';return}
+  cart=[];save();count();Object.assign(ord,{note:''});
+  $('pbody').innerHTML=`<div class="okbox"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="var(--soft)"/><path d="M22 37l9 9 19-20" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2>Замовлення прийнято</h2><p>Номер замовлення <b>${esc(id)}</b>. Ми зателефонуємо на <b>${esc(data.tel)}</b>, щоб підтвердити наявність і розмір, і відправимо посилку Новою поштою.</p>
+    <button class="btn" data-close>Продовжити покупки</button></div>`;
 });
 if(mySize)items.forEach(i=>{if(i.sz.includes(mySize))picked[i.id]=mySize});
 fillTypes();renderGrid();count();route();
